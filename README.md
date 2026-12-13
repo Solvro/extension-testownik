@@ -1,120 +1,67 @@
-# extension-testownik
+<!-- README template: Solvro/pm-testownik/docs/readme/template.md -->
 
-Chrome MV3 extension for importing quizzes and study content from supported web
-apps into Testownik. The first supported source is NotebookLM Quiz App.
+<p align="center">
+  <a href="https://testownik.solvro.pl">
+    <img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/logo.svg" width="285" alt="Testownik">
+  </a>
+</p>
 
-## What Was Built
+<h1 align="center">Browser extension</h1>
 
-- WXT + React + TypeScript + Tailwind v4 extension.
-- shadcn-style UI copied to Base UI primitives, using Testownik design tokens.
-- Toolbar popup for auth status, login/logout, and opening Testownik.
-- NotebookLM content scripts:
-  - top frame injects `Dodaj do Testownika` into the Studio App footer,
-  - sandbox frame reads quiz JSON from `app-root[data-app-data]`,
-  - iframe sends quiz data to the top frame with `postMessage`.
-- Background service worker handles OAuth2 Authorization Code + PKCE, token
-  refresh, storage, and `POST /api/quizzes/`.
-- One-click import: unauthenticated users sign in first, then the quiz is
-  created directly.
-- Imported questions are marked `is_ai_generated: true`.
+<p align="center">A Chrome extension for importing NotebookLM quizzes into Testownik.</p>
 
-## Extension Architecture
+<p align="center">
+  <a href="https://testownik.solvro.pl">Open Testownik</a> ·
+  <a href="https://github.com/Solvro/web-testownik">Web app repository</a>
+</p>
 
-Source integrations are isolated under `src/sources/<source>/`.
+> [!WARNING]
+> **This project is abandoned.** We no longer develop or maintain the extension, and it may stop working when NotebookLM or the Testownik API changes. The code stays here for reference. For anything related to Testownik, use the [web app repository](https://github.com/Solvro/web-testownik).
 
-- `src/sources/types.ts`: shared adapter contract.
-- `src/sources/notebooklm/adapter.ts`: source identity and mapper binding.
-- `src/sources/notebooklm/mapping.ts`: NotebookLM JSON to Testownik quiz body.
-- `src/sources/notebooklm/footer.ts`: NotebookLM-specific footer anchor logic.
-- `src/sources/notebooklm/types.ts`: NotebookLM payload/message types.
-- `src/lib/dom.tsx`: source-neutral shadow DOM mounting.
-- `src/components/AddToTestownikButton.tsx`: source-neutral import button.
-- `src/entrypoints/background.ts`: source-neutral OAuth/token/API bridge.
+## <img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/book-open.svg" alt=""> How it works
 
-To add another source later, add a new `src/sources/<source>/` folder, create a
-new content entrypoint for that site, implement `SourceImportAdapter`, provide a
-mount-target finder, and call `watchSourceButtonMount`.
+The extension adds a "Dodaj do Testownika" button to quizzes in NotebookLM. Clicking it reads the quiz, signs the user in through OAuth if needed, and creates the quiz in Testownik with its questions marked as AI-generated.
 
-## Backend Work
+| Path                                                 | Purpose                                                                    |
+| ---------------------------------------------------- | -------------------------------------------------------------------------- |
+| [`src/sources/notebooklm`](./src/sources/notebooklm) | Finds the quiz in NotebookLM and converts it to the Testownik format.      |
+| [`src/entrypoints`](./src/entrypoints)               | Contains the content scripts, toolbar popup and background service worker. |
+| [`src/lib`](./src/lib)                               | Handles OAuth, API requests and adding the button to the page.             |
 
-- `QuizViewSet` accepts OAuth2 bearer tokens in addition to JWT/session auth.
-- OAuth tokens need `quizzes:write` for unsafe quiz writes.
-- JWT/session quiz creation still works without OAuth scopes.
-- `CORS_ALLOWED_ORIGINS` must include the extension origin:
+It is built with WXT, React, TypeScript and Tailwind CSS.
 
-```dotenv
-CORS_ALLOWED_ORIGINS=https://testownik.solvro.pl,chrome-extension://<EXTENSION_ID>
-```
+## <img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/terminal.svg" alt=""> Running the code
 
-- OAuth Applications now have optional Testownik metadata with `logo_uri`; the
-  logo is returned by the consent and authorized-apps APIs.
-
-## Configuration
-
-Use one target per build:
-
-```dotenv
-VITE_TESTOWNIK_API_BASE_URL=https://api.testownik.solvro.pl
-VITE_TESTOWNIK_FRONTEND_URL=https://testownik.solvro.pl
-VITE_TESTOWNIK_OAUTH_CLIENT_ID=<public OAuth client id>
-```
-
-Create a django-oauth-toolkit app for the extension:
-
-- Client type: `Public`
-- Grant type: `Authorization code`
-- Redirect URI: `https://<EXTENSION_ID>.chromiumapp.org/`
-- Scopes: `quizzes:write`
-- Logo URI: set in the Application admin inline metadata
-
-## Development
+These steps are kept for reference and are no longer tested. You need **Node.js 24** and **pnpm 11**. The exact pnpm version is set in [package.json](./package.json).
 
 ```bash
+git clone https://github.com/Solvro/extension-testownik.git
+cd extension-testownik
 pnpm install
-pnpm dev
+cp .env.example .env
 ```
 
-Load `.output/chrome-mv3` in `chrome://extensions`. After reloading the
-extension, refresh any open supported source page.
-
-## Build
+In the [backend](https://github.com/Solvro/backend-testownik), create a public OAuth application that uses the authorization code grant and the `quizzes:write` scope. Set its redirect URI to `https://<EXTENSION_ID>.chromiumapp.org/` and add `chrome-extension://<EXTENSION_ID>` to `CORS_ALLOWED_ORIGINS`. Then set the API address, frontend address and OAuth client ID in `.env`.
 
 ```bash
-pnpm typecheck
 pnpm build
-pnpm zip
 ```
 
-The unpacked extension is in `.output/chrome-mv3`; the store zip is in `.output`.
+Open `chrome://extensions`, turn on developer mode and load the unpacked extension from `.output/chrome-mv3`.
 
-## Publish Timeline
+---
 
-1. Finish OAuth app registration in local and production admin.
-2. Build the production extension and load it once to confirm the final
-   extension ID.
-3. Add `chrome-extension://<EXTENSION_ID>` to backend `CORS_ALLOWED_ORIGINS`.
-4. Set the OAuth redirect URI to
-   `https://<EXTENSION_ID>.chromiumapp.org/`.
-5. Run end-to-end import from NotebookLM to production Testownik.
-6. Create the Chrome Web Store item: screenshots, icon, description, privacy
-   answers, single purpose, and host permission justification.
-7. Add GitHub repository variables and secrets:
-   - `VITE_TESTOWNIK_API_BASE_URL`
-   - `VITE_TESTOWNIK_FRONTEND_URL`
-   - `VITE_TESTOWNIK_OAUTH_CLIENT_ID`
-   - `CHROME_EXTENSION_ID`
-   - `CHROME_CLIENT_ID`
-   - `CHROME_CLIENT_SECRET`
-   - `CHROME_REFRESH_TOKEN`
-8. Publish a GitHub release or run `Publish to Chrome Web Store` manually.
-9. Wait for Chrome Web Store review, then verify the published install.
+<p align="center">
+  <a href="https://github.com/Solvro/web-testownik">Web</a> ·
+  <a href="https://github.com/Solvro/mobile-testownik">Mobile</a> ·
+  <a href="https://github.com/Solvro/backend-testownik">Backend</a> ·
+  <a href="https://github.com/Solvro/emails-testownik">Emails</a> ·
+  <a href="https://github.com/Solvro/pm-testownik">Project Management</a> ·
+  <a href="https://github.com/Solvro/script-testownik-converter">Converter</a> ·
+  <strong>Extension</strong>
+</p>
 
-## Runtime Checks
-
-- Button appears once in the NotebookLM Studio App footer.
-- Button stays inline and truncates instead of overflowing.
-- Clicking creates the quiz directly.
-- Expired tokens refresh silently.
-- Missing `quizzes:write` shows an error.
-- Created Testownik quiz has correct answers, explanations, title, and
-  AI-generated question flags.
+<p align="center">
+  <a href="https://solvro.pwr.edu.pl/"><img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/powered-by-solvro.svg" alt="Powered by KN Solvro"></a><br>
+  Wrocław University of Science and Technology · <a href="mailto:testownik@solvro.pl">testownik@solvro.pl</a>
+</p>
