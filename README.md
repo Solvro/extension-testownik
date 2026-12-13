@@ -1,10 +1,10 @@
-<!-- README template: Solvro/web-testownik/docs/readme/template.md -->
+<!-- README template: Solvro/pm-testownik/docs/readme/template.md -->
 
 <p align="center">
   <a href="https://testownik.solvro.pl">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Solvro/web-testownik/dev/apps/web/src/assets/logo-full-dark.svg">
-      <img src="https://raw.githubusercontent.com/Solvro/web-testownik/dev/apps/web/src/assets/logo-full.svg" width="285" alt="Testownik">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/logo-full-dark.svg">
+      <img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/logo-full.svg" width="285" alt="Testownik">
     </picture>
   </a>
 </p>
@@ -21,7 +21,7 @@
 > [!WARNING]
 > **This project is abandoned.** We no longer develop or maintain the extension, and it may stop working when NotebookLM or the Testownik API changes. The code stays here for reference. For anything related to Testownik, use the [web app repository](https://github.com/Solvro/web-testownik).
 
-## <img src="./docs/readme/book-open.svg" alt=""> How it works
+## <img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/book-open.svg" alt=""> How it works
 
 The extension adds a "Dodaj do Testownika" button to quizzes in NotebookLM. Clicking it reads the quiz, signs the user in through OAuth if needed, and creates the quiz in Testownik with its questions marked as AI-generated.
 
@@ -33,7 +33,7 @@ The extension adds a "Dodaj do Testownika" button to quizzes in NotebookLM. Clic
 
 It is built with WXT, React, TypeScript and Tailwind CSS.
 
-## <img src="./docs/readme/terminal.svg" alt=""> Running the code
+## <img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/terminal.svg" alt=""> Running the code
 
 These steps are kept for reference and are no longer tested. You need **Node.js 24** and **pnpm 11**. The exact pnpm version is set in [package.json](./package.json).
 
@@ -65,6 +65,6 @@ Open `chrome://extensions`, turn on developer mode and load the unpacked extensi
 </p>
 
 <p align="center">
-  <a href="https://solvro.pwr.edu.pl/"><img src="./docs/readme/powered-by-solvro.svg" alt="Powered by KN Solvro"></a><br>
+  <a href="https://solvro.pwr.edu.pl/"><img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/powered-by-solvro.svg" alt="Powered by KN Solvro"></a><br>
   Wrocław University of Science and Technology · <a href="mailto:testownik@solvro.pl">testownik@solvro.pl</a>
 </p>
