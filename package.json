@@ -2,6 +2,7 @@
   "name": "extension-testownik",
   "description": "Import quizzes and study content from supported web apps into Testownik.",
   "private": true,
+  "license": "MIT",
   "version": "0.0.0",
   "type": "module",
   "packageManager": "pnpm@11.5.0",
